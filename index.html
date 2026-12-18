@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Fútbol Total - Top 5 Ligas, Chile, Argentina y Libertadores</title>
+  <title>Fútbol Total Live - Top 5 Ligas, Chile, Argentina y Libertadores</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
-    
+
     body {
-      background-color: #090d16;
-      background-image: 
-        linear-gradient(180deg, rgba(9, 13, 22, 0.80) 0%, rgba(9, 13, 22, 0.94) 45%, #090d16 100%),
+      background-color: #070b14;
+      background-image:
+        linear-gradient(180deg, rgba(7, 11, 20, 0.72) 0%, rgba(7, 11, 20, 0.90) 40%, #070b14 100%),
         url('https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=1920&q=80');
       background-size: cover;
       background-position: center top;
@@ -19,9 +19,21 @@
       min-height: 100vh;
     }
 
+    /* Fondo decorativo con estrellas/jugadores */
+    .players-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0.14;
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(34, 197, 94, 0.45), transparent 40%),
+        radial-gradient(circle at 80% 25%, rgba(56, 189, 248, 0.35), transparent 40%);
+    }
+
     header {
       background: rgba(15, 23, 42, 0.85);
-      backdrop-filter: blur(10px);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid rgba(34, 197, 94, 0.4);
       padding: 1rem 1.5rem;
       display: flex;
@@ -37,6 +49,20 @@
     .brand { display: flex; align-items: center; gap: 0.6rem; }
     .brand h1 { font-size: 1.4rem; letter-spacing: -0.5px; color: #ffffff; }
     .brand span { color: #22c55e; }
+    .live-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      background: #ef4444;
+      border-radius: 50%;
+      margin-right: 5px;
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(1.25); }
+    }
+
     .clock {
       font-size: 0.85rem;
       background: rgba(34, 197, 94, 0.15);
@@ -49,48 +75,52 @@
 
     .hero {
       text-align: center;
-      padding: 3.5rem 1rem 2.5rem;
-      max-width: 900px;
+      padding: 3rem 1rem 2rem;
+      max-width: 980px;
       margin: 0 auto;
     }
-    .hero h2 { font-size: 2.3rem; font-weight: 800; margin-bottom: 0.6rem; text-shadow: 0 4px 20px rgba(0,0,0,0.6); }
-    .hero p { color: #cbd5e1; font-size: 1.05rem; margin-bottom: 1.5rem; }
+    .hero h2 { font-size: 2.3rem; font-weight: 800; margin-bottom: 0.5rem; text-shadow: 0 4px 20px rgba(0,0,0,0.7); }
+    .hero p { color: #cbd5e1; font-size: 1.02rem; margin-bottom: 1.2rem; }
 
-    .league-badges {
+    /* Tira visual de cracks / ligas */
+    .stars-strip {
       display: flex;
-      flex-wrap: wrap;
       justify-content: center;
-      gap: 0.5rem;
-      margin-top: 1rem;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin: 1.2rem auto 0.5rem;
     }
-    .badge {
-      background: rgba(30, 41, 59, 0.85);
+    .star-pill {
+      background: rgba(15, 23, 42, 0.82);
       border: 1px solid rgba(148, 163, 184, 0.25);
-      padding: 0.35rem 0.8rem;
-      border-radius: 8px;
-      font-size: 0.8rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
       font-weight: 600;
       color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
     }
+    .star-pill b { color: #4ade80; }
 
-    main { max-width: 1100px; margin: 0 auto 3rem; padding: 0 1rem; }
+    main { max-width: 1120px; margin: 0 auto 3.5rem; padding: 0 1rem; }
 
-    /* Filtros */
     .filters {
       display: flex;
       flex-wrap: wrap;
       gap: 0.5rem;
       justify-content: center;
-      margin-bottom: 2rem;
+      margin: 1.5rem 0 2rem;
     }
     .filter-btn {
       background: rgba(15, 23, 42, 0.9);
       color: #cbd5e1;
       border: 1px solid #334155;
-      padding: 0.55rem 1rem;
+      padding: 0.5rem 1rem;
       border-radius: 999px;
       cursor: pointer;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
       transition: all 0.2s ease;
     }
@@ -101,44 +131,54 @@
       border-color: #22c55e;
     }
 
-    /* Grilla de partidos */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
       gap: 1.2rem;
     }
 
     .card {
       background: rgba(15, 23, 42, 0.88);
       backdrop-filter: blur(8px);
-      border: 1px solid rgba(148, 163, 184, 0.18);
+      border: 1px solid rgba(148, 163, 184, 0.2);
       border-radius: 14px;
       padding: 1.2rem;
       display: flex;
       flex-direction: column;
       gap: 0.8rem;
-      transition: transform 0.2s ease, border-color 0.2s ease;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
     .card:hover {
-      transform: translateY(-3px);
-      border-color: rgba(34, 197, 94, 0.6);
+      transform: translateY(-4px);
+      border-color: rgba(34, 197, 94, 0.75);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+    }
+    .card.is-live {
+      border-color: rgba(239, 68, 68, 0.65);
     }
 
     .card-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
       font-weight: 700;
     }
     .league-tag { color: #4ade80; }
-    .match-date {
+    .status-badge {
       background: #1e293b;
       color: #f8fafc;
-      padding: 0.2rem 0.6rem;
+      padding: 0.22rem 0.6rem;
       border-radius: 6px;
+      font-size: 0.74rem;
+    }
+    .status-badge.live {
+      background: rgba(239, 68, 68, 0.2);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.5);
     }
 
     .teams {
@@ -147,32 +187,164 @@
       align-items: center;
       font-size: 1.05rem;
       font-weight: 700;
-      padding: 0.4rem 0;
+      padding: 0.35rem 0;
     }
-    .team { width: 42%; text-align: center; }
-    .vs {
-      font-size: 0.85rem;
-      color: #94a3b8;
-      background: #0f172a;
-      padding: 0.25rem 0.55rem;
-      border-radius: 6px;
+    .team { width: 38%; text-align: center; }
+    .score-box {
+      background: #090d16;
       border: 1px solid #334155;
+      padding: 0.35rem 0.75rem;
+      border-radius: 8px;
+      font-size: 1.05rem;
+      color: #4ade80;
+      min-width: 68px;
+      text-align: center;
+    }
+
+    .tv-row {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.8rem;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 0.35rem 0.6rem;
+      border-radius: 8px;
+      font-weight: 600;
     }
 
     .card-footer {
       border-top: 1px solid rgba(148, 163, 184, 0.12);
-      padding-top: 0.65rem;
+      padding-top: 0.6rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: #94a3b8;
     }
-    .time-badge {
-      color: #facc15;
+    .time-badge { color: #facc15; font-weight: 700; }
+
+    /* MODAL DEL PARTIDO EN VIVO */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 13, 0.82);
+      backdrop-filter: blur(6px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 1rem;
+      z-index: 999;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: #0f172a;
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 580px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 1.5rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+      position: relative;
+    }
+    .close-btn {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: #1e293b;
+      color: #f8fafc;
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+    .close-btn:hover { background: #ef4444; }
+
+    .modal-league { font-size: 0.82rem; color: #4ade80; font-weight: 700; text-transform: uppercase; margin-bottom: 0.4rem; }
+    .modal-minute {
+      display: inline-block;
+      background: rgba(239, 68, 68, 0.2);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
       font-weight: 700;
+      margin-bottom: 1rem;
+    }
+    .modal-scoreboard {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #090d16;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 1.2rem;
+      margin-bottom: 1rem;
+    }
+    .modal-team { width: 35%; text-align: center; font-size: 1.15rem; font-weight: 800; }
+    .modal-score { font-size: 2rem; font-weight: 900; color: #4ade80; }
+
+    .modal-info-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      background: rgba(30, 41, 59, 0.6);
+      padding: 0.7rem 0.9rem;
+      border-radius: 10px;
+      margin-bottom: 1.2rem;
+    }
+
+    .events-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-bottom: 0.6rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+    .event-item {
+      background: #1e293b;
+      border-left: 4px solid #22c55e;
+      padding: 0.6rem 0.85rem;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       font-size: 0.88rem;
     }
+    .event-item.yellow { border-left-color: #facc15; }
+    .event-item.red { border-left-color: #ef4444; }
+    .event-min { font-weight: 800; color: #94a3b8; margin-right: 0.6rem; }
+
+    .sim-btn {
+      margin-top: 1.2rem;
+      width: 100%;
+      background: #22c55e;
+      color: #052e16;
+      border: none;
+      padding: 0.7rem;
+      border-radius: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+    .sim-btn:hover { background: #16a34a; }
 
     footer {
       text-align: center;
@@ -189,6 +361,7 @@
   </style>
 </head>
 <body>
+  <div class="players-backdrop"></div>
 
   <header>
     <div class="brand">
@@ -198,17 +371,15 @@
   </header>
 
   <section class="hero">
-    <h2>Las 5 Grandes Ligas y Sudamérica</h2>
-    <p>Revisa cuándo juegan, a qué hora (Chile) y dónde se disputa cada partido de Europa, Chile, Argentina y Copa Libertadores.</p>
-    <div class="league-badges">
-      <span class="badge">🏴 Premier League</span>
-      <span class="badge">🇪🇸 LaLiga</span>
-      <span class="badge">🇮🇹 Serie A</span>
-      <span class="badge">🇩🇪 Bundesliga</span>
-      <span class="badge">🇫🇷 Ligue 1</span>
-      <span class="badge">🇨🇱 Chile</span>
-      <span class="badge">🇦🇷 Argentina</span>
-      <span class="badge">🏆 Libertadores</span>
+    <h2>Las 5 Grandes Ligas y Sudamérica en Vivo</h2>
+    <p>Haz clic en cualquier partido para abrir el marcador en tiempo real con minuto, goles, tarjetas y dónde verlo en TV o app.</p>
+
+    <div class="stars-strip">
+      <div class="star-pill">⚡ <b>Premier:</b> Haaland / Salah</div>
+      <div class="star-pill">🔥 <b>LaLiga:</b> Mbappé / Lamine Yamal</div>
+      <div class="star-pill">🛡️ <b>Serie A:</b> Lautaro / Pulisic</div>
+      <div class="star-pill">🚀 <b>Bundesliga:</b> Harry Kane / Musiala</div>
+      <div class="star-pill">💎 <b>Ligue 1:</b> Dembélé / Barcola</div>
     </div>
   </section>
 
@@ -225,13 +396,34 @@
       <button class="filter-btn" data-league="libertadores">Libertadores</button>
     </div>
 
-    <div class="grid" id="matches-container">
-      <!-- Los partidos se generan desde el bloque de abajo -->
-    </div>
+    <div class="grid" id="matches-container"></div>
   </main>
 
+  <!-- Ventana modal de partido en tiempo real -->
+  <div class="modal-overlay" id="match-modal">
+    <div class="modal">
+      <button class="close-btn" id="close-modal">✕</button>
+      <div class="modal-league" id="m-league"></div>
+      <div class="modal-minute" id="m-minute"></div>
+      <div class="modal-scoreboard">
+        <div class="modal-team" id="m-local"></div>
+        <div class="modal-score" id="m-score"></div>
+        <div class="modal-team" id="m-visita"></div>
+      </div>
+      <div class="modal-info-bar">
+        <span id="m-stadium"></span>
+        <span id="m-tv"></span>
+      </div>
+      <div class="events-title">
+        <span>📋 Minuto a minuto (Goles y Tarjetas)</span>
+      </div>
+      <div class="timeline" id="m-events"></div>
+      <button class="sim-btn" id="sim-toggle">▶ Simular evento en vivo (Gol / Tarjeta)</button>
+    </div>
+  </div>
+
   <footer>
-    <p>© 2026 Fútbol Total • Horarios expresados en hora de Chile (UTC-3)</p>
+    <p>© 2026 Fútbol Total Live • Horarios en hora de Chile (UTC-3)</p>
   </footer>
 
   <script>
@@ -248,166 +440,195 @@
     setInterval(updateClock, 1000);
     updateClock();
 
-    // EDITA O AGREGA PARTIDOS AQUÍ (muy fácil)
+    // BASE DE PARTIDOS (Edita equipos, horarios, canal de TV y eventos aquí)
     const partidos = [
-      // BUNDESLIGA (Fechas reales Dic 18 - 20, 2026 - Hora de Chile)
       {
+        id: 1,
         liga: 'bundesliga',
         nombreLiga: '🇩🇪 Bundesliga • Fecha 14',
         local: 'Bayern Múnich',
         visita: 'Werder Bremen',
         fecha: 'Vie 18 Dic',
         hora: '16:30 hrs',
-        estadio: 'Allianz Arena'
+        estadio: 'Allianz Arena',
+        tv: 'ESPN / Disney+',
+        live: true,
+        minuto: 64,
+        golesLocal: 2,
+        golesVisita: 1,
+        eventos: [
+          { min: "14'", tipo: 'gol', texto: '⚽ Gol de Harry Kane (Bayern Múnich)' },
+          { min: "31'", tipo: 'yellow', texto: '🟨 Amarilla para Mitchell Weiser (Werder Bremen)' },
+          { min: "42'", tipo: 'gol', texto: '⚽ Gol de Marvin Ducksch (Werder Bremen)' },
+          { min: "58'", tipo: 'gol', texto: '⚽ Gol de Jamal Musiala (Bayern Múnich)' }
+        ]
       },
       {
+        id: 2,
         liga: 'bundesliga',
         nombreLiga: '🇩🇪 Bundesliga • Fecha 14',
         local: 'Bayer Leverkusen',
         visita: 'Eintracht Frankfurt',
         fecha: 'Sáb 19 Dic',
         hora: '11:30 hrs',
-        estadio: 'BayArena'
+        estadio: 'BayArena',
+        tv: 'ESPN / Disney+',
+        live: false,
+        minuto: 0,
+        golesLocal: 0,
+        golesVisita: 0,
+        eventos: []
       },
       {
+        id: 3,
         liga: 'bundesliga',
         nombreLiga: '🇩🇪 Bundesliga • Fecha 14',
         local: 'RB Leipzig',
         visita: 'Borussia Dortmund',
         fecha: 'Sáb 19 Dic',
         hora: '14:30 hrs',
-        estadio: 'Red Bull Arena'
+        estadio: 'Red Bull Arena',
+        tv: 'ESPN / Disney+',
+        live: false,
+        minuto: 0,
+        golesLocal: 0,
+        golesVisita: 0,
+        eventos: []
       },
       {
-        liga: 'bundesliga',
-        nombreLiga: '🇩🇪 Bundesliga • Fecha 14',
-        local: 'SC Friburgo',
-        visita: 'VfB Stuttgart',
-        fecha: 'Dom 20 Dic',
-        hora: '11:30 hrs',
-        estadio: 'Europa-Park-Stadion'
-      },
-      {
-        liga: 'bundesliga',
-        nombreLiga: '🇩🇪 Bundesliga • Fecha 14',
-        local: 'Union Berlin',
-        visita: 'TSG Hoffenheim',
-        fecha: 'Dom 20 Dic',
-        hora: '13:30 hrs',
-        estadio: 'An der Alten Försterei'
-      },
-      {
-        liga: 'bundesliga',
-        nombreLiga: '🇩🇪 Bundesliga • Fecha 14',
-        local: 'Schalke 04',
-        visita: 'B. Mönchengladbach',
-        fecha: 'Dom 20 Dic',
-        hora: '15:30 hrs',
-        estadio: 'Veltins-Arena'
-      },
-
-      // PREMIER LEAGUE (Edita con la fecha de la semana)
-      {
+        id: 4,
         liga: 'premier',
         nombreLiga: '🏴 Premier League',
         local: 'Arsenal',
         visita: 'Liverpool',
         fecha: 'Por confirmar',
-        hora: '--:-- hrs',
-        estadio: 'Emirates Stadium'
+        hora: '13:30 hrs',
+        estadio: 'Emirates Stadium',
+        tv: 'ESPN / Disney+',
+        live: false,
+        minuto: 0,
+        golesLocal: 0,
+        golesVisita: 0,
+        eventos: []
       },
       {
-        liga: 'premier',
-        nombreLiga: '🏴 Premier League',
-        local: 'Manchester City',
-        visita: 'Chelsea',
-        fecha: 'Por confirmar',
-        hora: '--:-- hrs',
-        estadio: 'Etihad Stadium'
-      },
-
-      // LALIGA
-      {
+        id: 5,
         liga: 'laliga',
         nombreLiga: '🇪🇸 LaLiga',
         local: 'Real Madrid',
         visita: 'FC Barcelona',
         fecha: 'Por confirmar',
-        hora: '--:-- hrs',
-        estadio: 'Santiago Bernabéu'
+        hora: '17:00 hrs',
+        estadio: 'Santiago Bernabéu',
+        tv: 'DSports / DGO',
+        live: false,
+        minuto: 0,
+        golesLocal: 0,
+        golesVisita: 0,
+        eventos: []
       },
-
-      // SERIE A
       {
+        id: 6,
         liga: 'seriea',
         nombreLiga: '🇮🇹 Serie A',
         local: 'Inter de Milán',
         visita: 'AC Milan',
         fecha: 'Por confirmar',
-        hora: '--:-- hrs',
-        estadio: 'San Siro'
+        hora: '16:45 hrs',
+        estadio: 'San Siro',
+        tv: 'ESPN / Disney+',
+        live: false,
+        minuto: 0,
+        golesLocal: 0,
+        golesVisita: 0,
+        eventos: []
       },
-
-      // LIGUE 1
       {
+        id: 7,
         liga: 'ligue1',
         nombreLiga: '🇫🇷 Ligue 1',
         local: 'PSG',
         visita: 'Olympique Marsella',
         fecha: 'Por confirmar',
-        hora: '--:-- hrs',
-        estadio: 'Parque de los Príncipes'
+        hora: '16:45 hrs',
+        estadio: 'Parque de los Príncipes',
+        tv: 'ESPN / Disney+',
+        live: false,
+        minuto: 0,
+        golesLocal: 0,
+        golesVisita: 0,
+        eventos: []
       },
-
-      // LIGA CHILENA
       {
+        id: 8,
         liga: 'chile',
         nombreLiga: '🇨🇱 Primera División Chile',
         local: 'Colo-Colo',
         visita: 'U. Católica',
         fecha: 'Próxima fecha',
-        hora: '--:-- hrs',
-        estadio: 'Estadio Monumental'
+        hora: '18:00 hrs',
+        estadio: 'Estadio Monumental',
+        tv: 'TNT Sports / Max',
+        live: false,
+        minuto: 0,
+        golesLocal: 0,
+        golesVisita: 0,
+        eventos: []
       },
-
-      // LIGA ARGENTINA
       {
+        id: 9,
         liga: 'argentina',
         nombreLiga: '🇦🇷 Liga Profesional',
         local: 'Boca Juniors',
         visita: 'River Plate',
         fecha: 'Próxima fecha',
-        hora: '--:-- hrs',
-        estadio: 'La Bombonera'
+        hora: '19:30 hrs',
+        estadio: 'La Bombonera',
+        tv: 'ESPN / TyC Sports / Disney+',
+        live: false,
+        minuto: 0,
+        golesLocal: 0,
+        golesVisita: 0,
+        eventos: []
       },
-
-      // COPA LIBERTADORES
       {
+        id: 10,
         liga: 'libertadores',
         nombreLiga: '🏆 Copa Libertadores',
         local: 'Por definir',
         visita: 'Por definir',
         fecha: 'Temporada 2027',
-        hora: '--:-- hrs',
-        estadio: 'Conmebol'
+        hora: '21:30 hrs',
+        estadio: 'Conmebol',
+        tv: 'ESPN / Chilevisión / Pluto TV',
+        live: false,
+        minuto: 0,
+        golesLocal: 0,
+        golesVisita: 0,
+        eventos: []
       }
     ];
 
     const container = document.getElementById('matches-container');
+    let currentFilter = 'todas';
+    let activeMatch = null;
 
-    function renderMatches(filtro = 'todas') {
-      const lista = filtro === 'todas' ? partidos : partidos.filter(p => p.liga === filtro);
+    function renderMatches() {
+      const lista = currentFilter === 'todas' ? partidos : partidos.filter(p => p.liga === currentFilter);
       container.innerHTML = lista.map(p => `
-        <article class="card">
+        <article class="card ${p.live ? 'is-live' : ''}" onclick="openMatch(${p.id})">
           <div class="card-header">
             <span class="league-tag">${p.nombreLiga}</span>
-            <span class="match-date">${p.fecha}</span>
+            <span class="status-badge ${p.live ? 'live' : ''}">
+              ${p.live ? `<span class="live-dot"></span>${p.minuto}' EN VIVO` : p.fecha}
+            </span>
           </div>
           <div class="teams">
             <div class="team">${p.local}</div>
-            <div class="vs">VS</div>
+            <div class="score-box">${p.live ? `${p.golesLocal} - ${p.golesVisita}` : 'VS'}</div>
             <div class="team">${p.visita}</div>
           </div>
+          <div class="tv-row">📺 Ver en: ${p.tv}</div>
           <div class="card-footer">
             <span>📍 ${p.estadio}</span>
             <span class="time-badge">🕒 ${p.hora}</span>
@@ -416,15 +637,76 @@
       `).join('');
     }
 
+    function openMatch(id) {
+      activeMatch = partidos.find(p => p.id === id);
+      updateModal();
+      document.getElementById('match-modal').classList.add('open');
+    }
+
+    function updateModal() {
+      if (!activeMatch) return;
+      document.getElementById('m-league').textContent = activeMatch.nombreLiga;
+      document.getElementById('m-minute').innerHTML = activeMatch.live
+        ? `<span class="live-dot"></span> EN VIVO • Minuto ${activeMatch.minuto}'`
+        : `🕒 Programado: ${activeMatch.fecha} - ${activeMatch.hora}`;
+      document.getElementById('m-local').textContent = activeMatch.local;
+      document.getElementById('m-visita').textContent = activeMatch.visita;
+      document.getElementById('m-score').textContent = activeMatch.live
+        ? `${activeMatch.golesLocal} - ${activeMatch.golesVisita}`
+        : 'VS';
+      document.getElementById('m-stadium').textContent = `📍 ${activeMatch.estadio}`;
+      document.getElementById('m-tv').textContent = `📺 ${activeMatch.tv}`;
+
+      const eventsEl = document.getElementById('m-events');
+      if (activeMatch.eventos.length === 0) {
+        eventsEl.innerHTML = `<div class="event-item">Aún no hay goles ni tarjetas registradas.</div>`;
+      } else {
+        eventsEl.innerHTML = activeMatch.eventos.map(e => `
+          <div class="event-item ${e.tipo}">
+            <span><span class="event-min">${e.min}</span>${e.texto}</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    // Botón para probar eventos en vivo (goles/tarjetas/minuto)
+    document.getElementById('sim-toggle').addEventListener('click', () => {
+      if (!activeMatch) return;
+      activeMatch.live = true;
+      activeMatch.minuto = Math.min(90, activeMatch.minuto + Math.floor(Math.random() * 6) + 2);
+      const roll = Math.random();
+      if (roll < 0.45) {
+        activeMatch.golesLocal++;
+        activeMatch.eventos.push({ min: `${activeMatch.minuto}'`, tipo: 'gol', texto: `⚽ ¡GOL de ${activeMatch.local}!` });
+      } else if (roll < 0.7) {
+        activeMatch.golesVisita++;
+        activeMatch.eventos.push({ min: `${activeMatch.minuto}'`, tipo: 'gol', texto: `⚽ ¡GOL de ${activeMatch.visita}!` });
+      } else {
+        activeMatch.eventos.push({ min: `${activeMatch.minuto}'`, tipo: 'yellow', texto: `🟨 Tarjeta amarilla (${roll < 0.85 ? activeMatch.local : activeMatch.visita})` });
+      }
+      updateModal();
+      renderMatches();
+    });
+
+    document.getElementById('close-modal').addEventListener('click', () => {
+      document.getElementById('match-modal').classList.remove('open');
+    });
+    document.getElementById('match-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'match-modal') {
+        document.getElementById('match-modal').classList.remove('open');
+      }
+    });
+
     document.querySelectorAll('.filter-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelector('.filter-btn.active').classList.remove('active');
         btn.classList.add('active');
-        renderMatches(btn.dataset.league);
+        currentFilter = btn.dataset.league;
+        renderMatches();
       });
     });
 
-    renderMatches('todas');
+    renderMatches();
   </script>
 </body>
 </html>
