@@ -3,39 +3,61 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Fútbol Total Live - Top 5 Ligas, Chile, Argentina y Libertadores</title>
+  <title>FÚTBOL TOTAL PRO • Marcadores en Vivo y Horarios</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
-
-    body {
-      background-color: #070b14;
-      background-image:
-        linear-gradient(180deg, rgba(7, 11, 20, 0.72) 0%, rgba(7, 11, 20, 0.90) 40%, #070b14 100%),
-        url('https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=1920&q=80');
-      background-size: cover;
-      background-position: center top;
-      background-attachment: fixed;
-      color: #f8fafc;
-      min-height: 100vh;
+    :root {
+      --bg: #050811;
+      --card: rgba(13, 19, 36, 0.68);
+      --card-hover: rgba(20, 29, 54, 0.85);
+      --border: rgba(255, 255, 255, 0.12);
+      --accent: #22c55e;
+      --accent-glow: rgba(34, 197, 94, 0.35);
+      --live: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
     }
 
-    /* Fondo decorativo con estrellas/jugadores */
-    .players-backdrop {
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* FONDO DE ESTADIO Y LUCES VISIBLE */
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-image:
+        linear-gradient(180deg, rgba(5, 8, 17, 0.38) 0%, rgba(5, 8, 17, 0.62) 45%, rgba(5, 8, 17, 0.90) 100%),
+        url('https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1920&q=85');
+      background-size: cover;
+      background-position: center;
+      filter: saturate(1.15) contrast(1.05);
+    }
+
+    .bg-glow {
       position: fixed;
       inset: 0;
       z-index: -1;
       pointer-events: none;
-      opacity: 0.14;
-      background-image:
-        radial-gradient(circle at 20% 20%, rgba(34, 197, 94, 0.45), transparent 40%),
-        radial-gradient(circle at 80% 25%, rgba(56, 189, 248, 0.35), transparent 40%);
+      background:
+        radial-gradient(circle at 12% 18%, rgba(34, 197, 94, 0.25) 0%, transparent 42%),
+        radial-gradient(circle at 88% 15%, rgba(59, 130, 246, 0.25) 0%, transparent 42%),
+        radial-gradient(circle at 50% 85%, rgba(239, 68, 68, 0.14) 0%, transparent 45%);
     }
 
+    /* HEADER */
     header {
-      background: rgba(15, 23, 42, 0.85);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid rgba(34, 197, 94, 0.4);
-      padding: 1rem 1.5rem;
+      background: rgba(7, 11, 22, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.9rem 1.5rem;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -46,191 +68,300 @@
       z-index: 100;
     }
 
-    .brand { display: flex; align-items: center; gap: 0.6rem; }
-    .brand h1 { font-size: 1.4rem; letter-spacing: -0.5px; color: #ffffff; }
-    .brand span { color: #22c55e; }
-    .live-dot {
-      display: inline-block;
-      width: 9px;
-      height: 9px;
-      background: #ef4444;
-      border-radius: 50%;
-      margin-right: 5px;
-      animation: pulse 1.2s infinite;
-    }
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.35; transform: scale(1.25); }
-    }
-
-    .clock {
-      font-size: 0.85rem;
-      background: rgba(34, 197, 94, 0.15);
-      color: #4ade80;
-      border: 1px solid rgba(34, 197, 94, 0.35);
-      padding: 0.35rem 0.75rem;
-      border-radius: 999px;
-      font-weight: 600;
-    }
-
-    .hero {
-      text-align: center;
-      padding: 3rem 1rem 2rem;
-      max-width: 980px;
-      margin: 0 auto;
-    }
-    .hero h2 { font-size: 2.3rem; font-weight: 800; margin-bottom: 0.5rem; text-shadow: 0 4px 20px rgba(0,0,0,0.7); }
-    .hero p { color: #cbd5e1; font-size: 1.02rem; margin-bottom: 1.2rem; }
-
-    /* Tira visual de cracks / ligas */
-    .stars-strip {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      margin: 1.2rem auto 0.5rem;
-    }
-    .star-pill {
-      background: rgba(15, 23, 42, 0.82);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      padding: 0.45rem 0.85rem;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: #e2e8f0;
+    .brand {
       display: flex;
       align-items: center;
-      gap: 0.4rem;
+      gap: 0.65rem;
     }
-    .star-pill b { color: #4ade80; }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #22c55e, #0ea5e9);
+      display: grid;
+      place-items: center;
+      font-size: 1.2rem;
+      box-shadow: 0 0 18px var(--accent-glow);
+    }
+    .brand h1 { font-size: 1.35rem; font-weight: 900; letter-spacing: -0.5px; }
+    .brand h1 span { color: var(--accent); }
 
-    main { max-width: 1120px; margin: 0 auto 3.5rem; padding: 0 1rem; }
+    .clock {
+      font-size: 0.82rem;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: #4ade80;
+      padding: 0.4rem 0.85rem;
+      border-radius: 999px;
+      font-weight: 700;
+      backdrop-filter: blur(8px);
+    }
 
+    /* HERO */
+    .hero {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 2.5rem 1rem 1.5rem;
+      text-align: center;
+    }
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+      margin-bottom: 0.9rem;
+    }
+    .hero h2 {
+      font-size: clamp(1.9rem, 4vw, 3rem);
+      font-weight: 900;
+      letter-spacing: -1px;
+      line-height: 1.1;
+      text-shadow: 0 6px 30px rgba(0,0,0,0.8);
+      margin-bottom: 0.6rem;
+    }
+    .hero p {
+      color: #e2e8f0;
+      max-width: 650px;
+      margin: 0 auto 1.4rem;
+      font-size: 1rem;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+    }
+
+    /* TIRA DE LAS 5 GRANDES LIGAS */
+    .top5-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.6rem;
+      margin-bottom: 0.5rem;
+    }
+    .top5-card {
+      background: rgba(15, 23, 42, 0.68);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.9rem;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+    }
+    .top5-card span.stars { color: #cbd5e1; font-weight: 500; font-size: 0.78rem; }
+
+    /* MAIN */
+    main {
+      max-width: 1180px;
+      margin: 0 auto 4rem;
+      padding: 0 1rem;
+    }
+
+    /* FILTROS */
     .filters {
       display: flex;
       flex-wrap: wrap;
       gap: 0.5rem;
       justify-content: center;
-      margin: 1.5rem 0 2rem;
+      margin: 1.2rem 0 2rem;
     }
     .filter-btn {
-      background: rgba(15, 23, 42, 0.9);
-      color: #cbd5e1;
-      border: 1px solid #334155;
-      padding: 0.5rem 1rem;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(8px);
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      padding: 0.55rem 1.05rem;
       border-radius: 999px;
       cursor: pointer;
-      font-size: 0.88rem;
-      font-weight: 600;
+      font-size: 0.86rem;
+      font-weight: 700;
       transition: all 0.2s ease;
     }
-    .filter-btn:hover { border-color: #22c55e; color: #fff; }
+    .filter-btn:hover {
+      border-color: var(--accent);
+      background: rgba(34, 197, 94, 0.16);
+      transform: translateY(-1px);
+    }
     .filter-btn.active {
-      background: #22c55e;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
       color: #052e16;
-      border-color: #22c55e;
+      border-color: transparent;
+      box-shadow: 0 0 16px var(--accent-glow);
     }
 
+    /* GRILLA */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-      gap: 1.2rem;
+      grid-template-columns: repeat(auto-fill, minmax(325px, 1fr));
+      gap: 1.25rem;
     }
 
+    /* TARJETA GLASSMORPHISM */
     .card {
-      background: rgba(15, 23, 42, 0.88);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      border-radius: 14px;
-      padding: 1.2rem;
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.25rem;
       display: flex;
       flex-direction: column;
-      gap: 0.8rem;
+      gap: 0.9rem;
       cursor: pointer;
-      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--league-color, #22c55e);
+      opacity: 0.85;
     }
     .card:hover {
-      transform: translateY(-4px);
-      border-color: rgba(34, 197, 94, 0.75);
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      transform: translateY(-5px);
+      background: var(--card-hover);
+      border-color: rgba(255, 255, 255, 0.28);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
     }
     .card.is-live {
       border-color: rgba(239, 68, 68, 0.65);
+      box-shadow: 0 0 22px rgba(239, 68, 68, 0.16);
+    }
+    .card.is-live::before {
+      background: linear-gradient(90deg, #ef4444, #f97316);
     }
 
     .card-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.76rem;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      font-weight: 700;
-    }
-    .league-tag { color: #4ade80; }
-    .status-badge {
-      background: #1e293b;
-      color: #f8fafc;
-      padding: 0.22rem 0.6rem;
-      border-radius: 6px;
       font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 800;
+    }
+    .league-tag { color: #e2e8f0; }
+
+    .status-badge {
+      background: rgba(15, 23, 42, 0.85);
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+      padding: 0.24rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
     }
     .status-badge.live {
-      background: rgba(239, 68, 68, 0.2);
-      color: #f87171;
-      border: 1px solid rgba(239, 68, 68, 0.5);
+      background: rgba(239, 68, 68, 0.22);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.55);
+    }
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      background: #ef4444;
+      border-radius: 50%;
+      animation: pulse 1.1s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.3; transform: scale(1.3); }
     }
 
+    /* EQUIPOS Y ESCUDOS */
     .teams {
-      display: flex;
-      justify-content: space-between;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      font-size: 1.05rem;
-      font-weight: 700;
-      padding: 0.35rem 0;
+      gap: 0.6rem;
+      padding: 0.25rem 0;
     }
-    .team { width: 38%; text-align: center; }
-    .score-box {
-      background: #090d16;
-      border: 1px solid #334155;
-      padding: 0.35rem 0.75rem;
-      border-radius: 8px;
-      font-size: 1.05rem;
-      color: #4ade80;
-      min-width: 68px;
+    .team {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.45rem;
       text-align: center;
+      font-weight: 800;
+      font-size: 0.96rem;
+      line-height: 1.2;
+    }
+    .crest {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 0.8rem;
+      font-weight: 900;
+      color: #fff;
+      border: 2px solid rgba(255,255,255,0.28);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+      letter-spacing: -0.5px;
+    }
+
+    .score-box {
+      background: rgba(5, 8, 17, 0.88);
+      border: 1px solid rgba(255,255,255,0.16);
+      padding: 0.45rem 0.9rem;
+      border-radius: 12px;
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: #4ade80;
+      min-width: 76px;
+      text-align: center;
+      letter-spacing: 1px;
+    }
+    .score-box.vs {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      letter-spacing: 1.5px;
     }
 
     .tv-row {
       display: flex;
       align-items: center;
-      gap: 0.4rem;
-      font-size: 0.8rem;
-      color: #38bdf8;
-      background: rgba(56, 189, 248, 0.1);
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      padding: 0.35rem 0.6rem;
-      border-radius: 8px;
-      font-weight: 600;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: #7dd3fc;
+      background: rgba(14, 165, 233, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 0.42rem 0.75rem;
+      border-radius: 10px;
+      font-weight: 700;
     }
 
     .card-footer {
-      border-top: 1px solid rgba(148, 163, 184, 0.12);
-      padding-top: 0.6rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 0.65rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.8rem;
-      color: #94a3b8;
+      font-size: 0.78rem;
+      color: var(--muted);
     }
-    .time-badge { color: #facc15; font-weight: 700; }
+    .time-badge { color: #fde047; font-weight: 800; }
 
-    /* MODAL DEL PARTIDO EN VIVO */
+    /* MODAL PRO */
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(4, 7, 13, 0.82);
-      backdrop-filter: blur(6px);
+      background: rgba(3, 6, 14, 0.82);
+      backdrop-filter: blur(10px);
       display: none;
       justify-content: center;
       align-items: center;
@@ -240,146 +371,199 @@
     .modal-overlay.open { display: flex; }
 
     .modal {
-      background: #0f172a;
-      border: 1px solid rgba(34, 197, 94, 0.45);
-      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.96), rgba(7, 11, 22, 0.98));
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 22px;
       width: 100%;
-      max-width: 580px;
-      max-height: 90vh;
+      max-width: 620px;
+      max-height: 92vh;
       overflow-y: auto;
-      padding: 1.5rem;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+      padding: 1.6rem;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8);
       position: relative;
     }
     .close-btn {
       position: absolute;
       top: 1rem;
       right: 1rem;
-      background: #1e293b;
-      color: #f8fafc;
+      background: rgba(255,255,255,0.1);
+      color: #fff;
       border: none;
       width: 34px;
       height: 34px;
       border-radius: 50%;
-      font-size: 1.1rem;
+      font-size: 1rem;
       cursor: pointer;
     }
     .close-btn:hover { background: #ef4444; }
 
-    .modal-league { font-size: 0.82rem; color: #4ade80; font-weight: 700; text-transform: uppercase; margin-bottom: 0.4rem; }
+    .modal-league { font-size: 0.8rem; color: #4ade80; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; }
     .modal-minute {
-      display: inline-block;
-      background: rgba(239, 68, 68, 0.2);
-      color: #f87171;
-      border: 1px solid rgba(239, 68, 68, 0.5);
-      padding: 0.25rem 0.75rem;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      margin-bottom: 1rem;
-    }
-    .modal-scoreboard {
-      display: flex;
-      justify-content: space-between;
+      display: inline-flex;
       align-items: center;
-      background: #090d16;
-      border: 1px solid #334155;
-      border-radius: 12px;
-      padding: 1.2rem;
+      gap: 0.4rem;
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      padding: 0.28rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      margin: 0.55rem 0 0.8rem;
+    }
+
+    .progress-wrap {
+      background: rgba(255,255,255,0.1);
+      height: 6px;
+      border-radius: 999px;
+      overflow: hidden;
       margin-bottom: 1rem;
     }
-    .modal-team { width: 35%; text-align: center; font-size: 1.15rem; font-weight: 800; }
-    .modal-score { font-size: 2rem; font-weight: 900; color: #4ade80; }
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #22c55e, #facc15, #ef4444);
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+
+    .modal-scoreboard {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 0.8rem;
+      background: rgba(5, 8, 17, 0.9);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .modal-team {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 1.05rem;
+      font-weight: 900;
+      text-align: center;
+    }
+    .modal-score { font-size: 2.2rem; font-weight: 900; color: #4ade80; }
 
     .modal-info-bar {
       display: flex;
       flex-wrap: wrap;
       gap: 0.6rem;
       justify-content: space-between;
-      font-size: 0.85rem;
-      color: #cbd5e1;
-      background: rgba(30, 41, 59, 0.6);
-      padding: 0.7rem 0.9rem;
+      font-size: 0.82rem;
+      color: #e2e8f0;
+      background: rgba(255,255,255,0.06);
+      padding: 0.65rem 0.9rem;
       border-radius: 10px;
-      margin-bottom: 1.2rem;
+      margin-bottom: 1.1rem;
     }
 
-    .events-title {
-      font-size: 0.95rem;
+    .modal-tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .m-tab {
+      flex: 1;
+      padding: 0.55rem;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid transparent;
+      color: #cbd5e1;
       font-weight: 700;
-      color: #f8fafc;
-      margin-bottom: 0.6rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      cursor: pointer;
     }
-    .timeline {
-      display: flex;
-      flex-direction: column;
-      gap: 0.55rem;
+    .m-tab.active {
+      background: rgba(34, 197, 94, 0.2);
+      border-color: rgba(34, 197, 94, 0.5);
+      color: #4ade80;
     }
+
+    .timeline { display: flex; flex-direction: column; gap: 0.55rem; }
     .event-item {
-      background: #1e293b;
+      background: rgba(30, 41, 59, 0.78);
       border-left: 4px solid #22c55e;
-      padding: 0.6rem 0.85rem;
-      border-radius: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      padding: 0.65rem 0.9rem;
+      border-radius: 10px;
       font-size: 0.88rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
     }
     .event-item.yellow { border-left-color: #facc15; }
     .event-item.red { border-left-color: #ef4444; }
-    .event-min { font-weight: 800; color: #94a3b8; margin-right: 0.6rem; }
+    .event-min { font-weight: 900; color: #94a3b8; min-width: 34px; }
+
+    .stat-row {
+      margin-bottom: 0.85rem;
+    }
+    .stat-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+    }
+    .stat-bar-bg {
+      display: flex;
+      height: 8px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(255,255,255,0.1);
+    }
+    .stat-home { background: #22c55e; }
+    .stat-away { background: #3b82f6; }
 
     .sim-btn {
       margin-top: 1.2rem;
       width: 100%;
-      background: #22c55e;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
       color: #052e16;
       border: none;
-      padding: 0.7rem;
-      border-radius: 10px;
-      font-weight: 800;
+      padding: 0.8rem;
+      border-radius: 12px;
+      font-weight: 900;
       cursor: pointer;
       font-size: 0.92rem;
     }
-    .sim-btn:hover { background: #16a34a; }
+    .sim-btn:hover { filter: brightness(1.1); }
 
     footer {
       text-align: center;
       padding: 2rem 1rem;
-      color: #64748b;
-      font-size: 0.85rem;
-      border-top: 1px solid rgba(148, 163, 184, 0.1);
-    }
-
-    @media (max-width: 600px) {
-      .hero h2 { font-size: 1.7rem; }
-      header { justify-content: center; text-align: center; }
+      color: #94a3b8;
+      font-size: 0.82rem;
+      border-top: 1px solid var(--border);
+      background: rgba(5, 8, 17, 0.7);
+      backdrop-filter: blur(8px);
     }
   </style>
 </head>
 <body>
-  <div class="players-backdrop"></div>
+  <div class="bg-layer"></div>
+  <div class="bg-glow"></div>
 
   <header>
     <div class="brand">
-      <h1>⚽ FÚTBOL <span>TOTAL</span></h1>
+      <div class="brand-icon">⚽</div>
+      <h1>FÚTBOL <span>TOTAL PRO</span></h1>
     </div>
     <div class="clock" id="chile-clock">Cargando hora de Chile...</div>
   </header>
 
   <section class="hero">
-    <h2>Las 5 Grandes Ligas y Sudamérica en Vivo</h2>
-    <p>Haz clic en cualquier partido para abrir el marcador en tiempo real con minuto, goles, tarjetas y dónde verlo en TV o app.</p>
-
-    <div class="stars-strip">
-      <div class="star-pill">⚡ <b>Premier:</b> Haaland / Salah</div>
-      <div class="star-pill">🔥 <b>LaLiga:</b> Mbappé / Lamine Yamal</div>
-      <div class="star-pill">🛡️ <b>Serie A:</b> Lautaro / Pulisic</div>
-      <div class="star-pill">🚀 <b>Bundesliga:</b> Harry Kane / Musiala</div>
-      <div class="star-pill">💎 <b>Ligue 1:</b> Dembélé / Barcola</div>
+    <div class="hero-tag"><span class="live-dot"></span> Centro de Partidos en Vivo</div>
+    <h2>Las 5 Grandes Ligas y Sudamérica</h2>
+    <p>Horarios en hora de Chile, canales de TV y apps oficiales. Toca cualquier partido para ver el minuto a minuto, goles, tarjetas y estadísticas.</p>
+    <div class="top5-strip">
+      <div class="top5-card">🏴 Premier League <span class="stars">Haaland • Salah</span></div>
+      <div class="top5-card">🇪🇸 LaLiga <span class="stars">Mbappé • Yamal</span></div>
+      <div class="top5-card">🇮🇹 Serie A <span class="stars">Lautaro • Pulisic</span></div>
+      <div class="top5-card">🇩🇪 Bundesliga <span class="stars">Kane • Musiala</span></div>
+      <div class="top5-card">🇫🇷 Ligue 1 <span class="stars">Dembélé • Barcola</span></div>
     </div>
   </section>
 
@@ -387,11 +571,11 @@
     <div class="filters" id="filters">
       <button class="filter-btn active" data-league="todas">Todas</button>
       <button class="filter-btn" data-league="bundesliga">Bundesliga</button>
-      <button class="filter-btn" data-league="premier">Premier League</button>
+      <button class="filter-btn" data-league="premier">Premier</button>
       <button class="filter-btn" data-league="laliga">LaLiga</button>
       <button class="filter-btn" data-league="seriea">Serie A</button>
       <button class="filter-btn" data-league="ligue1">Ligue 1</button>
-      <button class="filter-btn" data-league="chile">Liga Chilena</button>
+      <button class="filter-btn" data-league="chile">Chile</button>
       <button class="filter-btn" data-league="argentina">Argentina</button>
       <button class="filter-btn" data-league="libertadores">Libertadores</button>
     </div>
@@ -399,35 +583,48 @@
     <div class="grid" id="matches-container"></div>
   </main>
 
-  <!-- Ventana modal de partido en tiempo real -->
+  <!-- MODAL DE PARTIDO -->
   <div class="modal-overlay" id="match-modal">
     <div class="modal">
       <button class="close-btn" id="close-modal">✕</button>
       <div class="modal-league" id="m-league"></div>
       <div class="modal-minute" id="m-minute"></div>
+      <div class="progress-wrap"><div class="progress-bar" id="m-progress"></div></div>
+
       <div class="modal-scoreboard">
-        <div class="modal-team" id="m-local"></div>
+        <div class="modal-team">
+          <div class="crest" id="m-local-crest"></div>
+          <span id="m-local"></span>
+        </div>
         <div class="modal-score" id="m-score"></div>
-        <div class="modal-team" id="m-visita"></div>
+        <div class="modal-team">
+          <div class="crest" id="m-visita-crest"></div>
+          <span id="m-visita"></span>
+        </div>
       </div>
+
       <div class="modal-info-bar">
         <span id="m-stadium"></span>
         <span id="m-tv"></span>
       </div>
-      <div class="events-title">
-        <span>📋 Minuto a minuto (Goles y Tarjetas)</span>
+
+      <div class="modal-tabs">
+        <button class="m-tab active" data-tab="eventos">📋 Minuto a minuto</button>
+        <button class="m-tab" data-tab="stats">📊 Estadísticas</button>
       </div>
-      <div class="timeline" id="m-events"></div>
-      <button class="sim-btn" id="sim-toggle">▶ Simular evento en vivo (Gol / Tarjeta)</button>
+
+      <div id="tab-eventos" class="timeline"></div>
+      <div id="tab-stats" style="display:none;"></div>
+
+      <button class="sim-btn" id="sim-toggle">⚡ Simular jugada en vivo (Gol / Tarjeta / Minuto)</button>
     </div>
   </div>
 
   <footer>
-    <p>© 2026 Fútbol Total Live • Horarios en hora de Chile (UTC-3)</p>
+    <p>© 2026 Fútbol Total Pro • Horarios en hora de Chile (UTC-3)</p>
   </footer>
 
   <script>
-    // Reloj en vivo - Hora de Chile
     function updateClock() {
       const now = new Date();
       const opts = {
@@ -435,177 +632,93 @@
         weekday: 'short', day: '2-digit', month: 'short',
         hour: '2-digit', minute: '2-digit', second: '2-digit'
       };
-      document.getElementById('chile-clock').textContent = 'CL: ' + now.toLocaleString('es-CL', opts);
+      document.getElementById('chile-clock').textContent = 'CL • ' + now.toLocaleString('es-CL', opts);
     }
     setInterval(updateClock, 1000);
     updateClock();
 
-    // BASE DE PARTIDOS (Edita equipos, horarios, canal de TV y eventos aquí)
     const partidos = [
       {
-        id: 1,
-        liga: 'bundesliga',
-        nombreLiga: '🇩🇪 Bundesliga • Fecha 14',
-        local: 'Bayern Múnich',
-        visita: 'Werder Bremen',
-        fecha: 'Vie 18 Dic',
-        hora: '16:30 hrs',
-        estadio: 'Allianz Arena',
-        tv: 'ESPN / Disney+',
-        live: true,
-        minuto: 64,
-        golesLocal: 2,
-        golesVisita: 1,
+        id: 1, liga: 'bundesliga', color: '#dc2626', nombreLiga: '🇩🇪 Bundesliga • Fecha 14',
+        local: 'Bayern Múnich', lCod: 'FCB', lCol: '#dc2626',
+        visita: 'Werder Bremen', vCod: 'SVW', vCol: '#16a34a',
+        fecha: 'Vie 18 Dic', hora: '16:30 hrs', estadio: 'Allianz Arena', tv: 'ESPN / Disney+',
+        live: true, minuto: 64, golesLocal: 2, golesVisita: 1,
+        stats: { pos: 63, remL: 14, remV: 7, corL: 6, corV: 3 },
         eventos: [
           { min: "14'", tipo: 'gol', texto: '⚽ Gol de Harry Kane (Bayern Múnich)' },
-          { min: "31'", tipo: 'yellow', texto: '🟨 Amarilla para Mitchell Weiser (Werder Bremen)' },
-          { min: "42'", tipo: 'gol', texto: '⚽ Gol de Marvin Ducksch (Werder Bremen)' },
+          { min: "31'", tipo: 'yellow', texto: '🟨 Tarjeta amarilla - M. Weiser (Werder Bremen)' },
+          { min: "42'", tipo: 'gol', texto: '⚽ Gol de M. Ducksch (Werder Bremen)' },
           { min: "58'", tipo: 'gol', texto: '⚽ Gol de Jamal Musiala (Bayern Múnich)' }
         ]
       },
       {
-        id: 2,
-        liga: 'bundesliga',
-        nombreLiga: '🇩🇪 Bundesliga • Fecha 14',
-        local: 'Bayer Leverkusen',
-        visita: 'Eintracht Frankfurt',
-        fecha: 'Sáb 19 Dic',
-        hora: '11:30 hrs',
-        estadio: 'BayArena',
-        tv: 'ESPN / Disney+',
-        live: false,
-        minuto: 0,
-        golesLocal: 0,
-        golesVisita: 0,
-        eventos: []
+        id: 2, liga: 'bundesliga', color: '#dc2626', nombreLiga: '🇩🇪 Bundesliga • Fecha 14',
+        local: 'Bayer Leverkusen', lCod: 'B04', lCol: '#b91c1c',
+        visita: 'Eintracht Frankfurt', vCod: 'SGE', vCol: '#334155',
+        fecha: 'Sáb 19 Dic', hora: '11:30 hrs', estadio: 'BayArena', tv: 'ESPN / Disney+',
+        live: false, minuto: 0, golesLocal: 0, golesVisita: 0,
+        stats: { pos: 50, remL: 0, remV: 0, corL: 0, corV: 0 }, eventos: []
       },
       {
-        id: 3,
-        liga: 'bundesliga',
-        nombreLiga: '🇩🇪 Bundesliga • Fecha 14',
-        local: 'RB Leipzig',
-        visita: 'Borussia Dortmund',
-        fecha: 'Sáb 19 Dic',
-        hora: '14:30 hrs',
-        estadio: 'Red Bull Arena',
-        tv: 'ESPN / Disney+',
-        live: false,
-        minuto: 0,
-        golesLocal: 0,
-        golesVisita: 0,
-        eventos: []
+        id: 3, liga: 'bundesliga', color: '#dc2626', nombreLiga: '🇩🇪 Bundesliga • Fecha 14',
+        local: 'RB Leipzig', lCod: 'RBL', lCol: '#e11d48',
+        visita: 'Borussia Dortmund', vCod: 'BVB', vCol: '#ca8a04',
+        fecha: 'Sáb 19 Dic', hora: '14:30 hrs', estadio: 'Red Bull Arena', tv: 'ESPN / Disney+',
+        live: false, minuto: 0, golesLocal: 0, golesVisita: 0,
+        stats: { pos: 50, remL: 0, remV: 0, corL: 0, corV: 0 }, eventos: []
       },
       {
-        id: 4,
-        liga: 'premier',
-        nombreLiga: '🏴 Premier League',
-        local: 'Arsenal',
-        visita: 'Liverpool',
-        fecha: 'Por confirmar',
-        hora: '13:30 hrs',
-        estadio: 'Emirates Stadium',
-        tv: 'ESPN / Disney+',
-        live: false,
-        minuto: 0,
-        golesLocal: 0,
-        golesVisita: 0,
-        eventos: []
+        id: 4, liga: 'premier', color: '#9333ea', nombreLiga: '🏴 Premier League',
+        local: 'Arsenal', lCod: 'ARS', lCol: '#dc2626',
+        visita: 'Liverpool', vCod: 'LIV', vCol: '#991b1b',
+        fecha: 'Por confirmar', hora: '13:30 hrs', estadio: 'Emirates Stadium', tv: 'ESPN / Disney+',
+        live: false, minuto: 0, golesLocal: 0, golesVisita: 0,
+        stats: { pos: 50, remL: 0, remV: 0, corL: 0, corV: 0 }, eventos: []
       },
       {
-        id: 5,
-        liga: 'laliga',
-        nombreLiga: '🇪🇸 LaLiga',
-        local: 'Real Madrid',
-        visita: 'FC Barcelona',
-        fecha: 'Por confirmar',
-        hora: '17:00 hrs',
-        estadio: 'Santiago Bernabéu',
-        tv: 'DSports / DGO',
-        live: false,
-        minuto: 0,
-        golesLocal: 0,
-        golesVisita: 0,
-        eventos: []
+        id: 5, liga: 'laliga', color: '#f97316', nombreLiga: '🇪🇸 LaLiga',
+        local: 'Real Madrid', lCod: 'RMA', lCol: '#475569',
+        visita: 'FC Barcelona', vCod: 'FCB', vCol: '#1d4ed8',
+        fecha: 'Por confirmar', hora: '17:00 hrs', estadio: 'Santiago Bernabéu', tv: 'DSports / DGO',
+        live: false, minuto: 0, golesLocal: 0, golesVisita: 0,
+        stats: { pos: 50, remL: 0, remV: 0, corL: 0, corV: 0 }, eventos: []
       },
       {
-        id: 6,
-        liga: 'seriea',
-        nombreLiga: '🇮🇹 Serie A',
-        local: 'Inter de Milán',
-        visita: 'AC Milan',
-        fecha: 'Por confirmar',
-        hora: '16:45 hrs',
-        estadio: 'San Siro',
-        tv: 'ESPN / Disney+',
-        live: false,
-        minuto: 0,
-        golesLocal: 0,
-        golesVisita: 0,
-        eventos: []
+        id: 6, liga: 'seriea', color: '#0ea5e9', nombreLiga: '🇮🇹 Serie A',
+        local: 'Inter de Milán', lCod: 'INT', lCol: '#1d4ed8',
+        visita: 'AC Milan', vCod: 'ACM', vCol: '#dc2626',
+        fecha: 'Por confirmar', hora: '16:45 hrs', estadio: 'San Siro', tv: 'ESPN / Disney+',
+        live: false, minuto: 0, golesLocal: 0, golesVisita: 0,
+        stats: { pos: 50, remL: 0, remV: 0, corL: 0, corV: 0 }, eventos: []
       },
       {
-        id: 7,
-        liga: 'ligue1',
-        nombreLiga: '🇫🇷 Ligue 1',
-        local: 'PSG',
-        visita: 'Olympique Marsella',
-        fecha: 'Por confirmar',
-        hora: '16:45 hrs',
-        estadio: 'Parque de los Príncipes',
-        tv: 'ESPN / Disney+',
-        live: false,
-        minuto: 0,
-        golesLocal: 0,
-        golesVisita: 0,
-        eventos: []
+        id: 7, liga: 'ligue1', color: '#3b82f6', nombreLiga: '🇫🇷 Ligue 1',
+        local: 'PSG', lCod: 'PSG', lCol: '#1e3a8a',
+        visita: 'Marsella', vCod: 'OM', vCol: '#0284c7',
+        fecha: 'Por confirmar', hora: '16:45 hrs', estadio: 'Parque de los Príncipes', tv: 'ESPN / Disney+',
+        live: false, minuto: 0, golesLocal: 0, golesVisita: 0,
+        stats: { pos: 50, remL: 0, remV: 0, corL: 0, corV: 0 }, eventos: []
       },
       {
-        id: 8,
-        liga: 'chile',
-        nombreLiga: '🇨🇱 Primera División Chile',
-        local: 'Colo-Colo',
-        visita: 'U. Católica',
-        fecha: 'Próxima fecha',
-        hora: '18:00 hrs',
-        estadio: 'Estadio Monumental',
-        tv: 'TNT Sports / Max',
-        live: false,
-        minuto: 0,
-        golesLocal: 0,
-        golesVisita: 0,
-        eventos: []
+        id: 8, liga: 'chile', color: '#ef4444', nombreLiga: '🇨🇱 Primera División Chile',
+        local: 'Colo-Colo', lCod: 'CC', lCol: '#111827',
+        visita: 'U. Católica', vCod: 'UC', vCol: '#2563eb',
+        fecha: 'Próxima fecha', hora: '18:00 hrs', estadio: 'Estadio Monumental', tv: 'TNT Sports / Max',
+        live: true, minuto: 8, golesLocal: 1, golesVisita: 1,
+        stats: { pos: 56, remL: 5, remV: 3, corL: 2, corV: 1 },
+        eventos: [
+          { min: "3'", tipo: 'gol', texto: '⚽ ¡Gol temprano de Colo-Colo!' },
+          { min: "6'", tipo: 'gol', texto: '⚽ ¡Empate rápido de U. Católica!' }
+        ]
       },
       {
-        id: 9,
-        liga: 'argentina',
-        nombreLiga: '🇦🇷 Liga Profesional',
-        local: 'Boca Juniors',
-        visita: 'River Plate',
-        fecha: 'Próxima fecha',
-        hora: '19:30 hrs',
-        estadio: 'La Bombonera',
-        tv: 'ESPN / TyC Sports / Disney+',
-        live: false,
-        minuto: 0,
-        golesLocal: 0,
-        golesVisita: 0,
-        eventos: []
-      },
-      {
-        id: 10,
-        liga: 'libertadores',
-        nombreLiga: '🏆 Copa Libertadores',
-        local: 'Por definir',
-        visita: 'Por definir',
-        fecha: 'Temporada 2027',
-        hora: '21:30 hrs',
-        estadio: 'Conmebol',
-        tv: 'ESPN / Chilevisión / Pluto TV',
-        live: false,
-        minuto: 0,
-        golesLocal: 0,
-        golesVisita: 0,
-        eventos: []
+        id: 9, liga: 'argentina', color: '#38bdf8', nombreLiga: '🇦🇷 Liga Profesional',
+        local: 'Boca Juniors', lCod: 'BOC', lCol: '#1e40af',
+        visita: 'River Plate', vCod: 'RIV', vCol: '#dc2626',
+        fecha: 'Próxima fecha', hora: '19:30 hrs', estadio: 'La Bombonera', tv: 'ESPN / TyC / Disney+',
+        live: false, minuto: 0, golesLocal: 0, golesVisita: 0,
+        stats: { pos: 50, remL: 0, remV: 0, corL: 0, corV: 0 }, eventos: []
       }
     ];
 
@@ -616,7 +729,7 @@
     function renderMatches() {
       const lista = currentFilter === 'todas' ? partidos : partidos.filter(p => p.liga === currentFilter);
       container.innerHTML = lista.map(p => `
-        <article class="card ${p.live ? 'is-live' : ''}" onclick="openMatch(${p.id})">
+        <article class="card ${p.live ? 'is-live' : ''}" style="--league-color: ${p.color}" onclick="openMatch(${p.id})">
           <div class="card-header">
             <span class="league-tag">${p.nombreLiga}</span>
             <span class="status-badge ${p.live ? 'live' : ''}">
@@ -624,11 +737,20 @@
             </span>
           </div>
           <div class="teams">
-            <div class="team">${p.local}</div>
-            <div class="score-box">${p.live ? `${p.golesLocal} - ${p.golesVisita}` : 'VS'}</div>
-            <div class="team">${p.visita}</div>
+            <div class="team">
+              <div class="crest" style="background:${p.lCol}">${p.lCod}</div>
+              <span>${p.local}</span>
+            </div>
+            <div class="score-box ${p.live ? '' : 'vs'}">${p.live ? `${p.golesLocal} - ${p.golesVisita}` : 'VS'}</div>
+            <div class="team">
+              <div class="crest" style="background:${p.vCol}">${p.vCod}</div>
+              <span>${p.visita}</span>
+            </div>
           </div>
-          <div class="tv-row">📺 Ver en: ${p.tv}</div>
+          <div class="tv-row">
+            <span>📺 ${p.tv}</span>
+            <span>Ver vivo →</span>
+          </div>
           <div class="card-footer">
             <span>📍 ${p.estadio}</span>
             <span class="time-badge">🕒 ${p.hora}</span>
@@ -649,53 +771,72 @@
       document.getElementById('m-minute').innerHTML = activeMatch.live
         ? `<span class="live-dot"></span> EN VIVO • Minuto ${activeMatch.minuto}'`
         : `🕒 Programado: ${activeMatch.fecha} - ${activeMatch.hora}`;
+      document.getElementById('m-progress').style.width = activeMatch.live ? `${(activeMatch.minuto / 90) * 100}%` : '0%';
       document.getElementById('m-local').textContent = activeMatch.local;
       document.getElementById('m-visita').textContent = activeMatch.visita;
-      document.getElementById('m-score').textContent = activeMatch.live
-        ? `${activeMatch.golesLocal} - ${activeMatch.golesVisita}`
-        : 'VS';
+      const lc = document.getElementById('m-local-crest');
+      lc.textContent = activeMatch.lCod; lc.style.background = activeMatch.lCol;
+      const vc = document.getElementById('m-visita-crest');
+      vc.textContent = activeMatch.vCod; vc.style.background = activeMatch.vCol;
+      document.getElementById('m-score').textContent = activeMatch.live ? `${activeMatch.golesLocal} - ${activeMatch.golesVisita}` : 'VS';
       document.getElementById('m-stadium').textContent = `📍 ${activeMatch.estadio}`;
       document.getElementById('m-tv').textContent = `📺 ${activeMatch.tv}`;
 
-      const eventsEl = document.getElementById('m-events');
-      if (activeMatch.eventos.length === 0) {
-        eventsEl.innerHTML = `<div class="event-item">Aún no hay goles ni tarjetas registradas.</div>`;
-      } else {
-        eventsEl.innerHTML = activeMatch.eventos.map(e => `
-          <div class="event-item ${e.tipo}">
-            <span><span class="event-min">${e.min}</span>${e.texto}</span>
-          </div>
-        `).join('');
-      }
+      const eventsEl = document.getElementById('tab-eventos');
+      eventsEl.innerHTML = activeMatch.eventos.length === 0
+        ? `<div class="event-item">Aún no hay goles ni tarjetas registradas.</div>`
+        : activeMatch.eventos.map(e => `<div class="event-item ${e.tipo}"><span class="event-min">${e.min}</span><span>${e.texto}</span></div>`).join('');
+
+      const s = activeMatch.stats;
+      const totRem = Math.max(1, s.remL + s.remV);
+      const totCor = Math.max(1, s.corL + s.corV);
+      document.getElementById('tab-stats').innerHTML = `
+        <div class="stat-row">
+          <div class="stat-labels"><span>${s.pos}%</span><span>Posesión</span><span>${100 - s.pos}%</span></div>
+          <div class="stat-bar-bg"><div class="stat-home" style="width:${s.pos}%"></div><div class="stat-away" style="width:${100 - s.pos}%"></div></div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-labels"><span>${s.remL}</span><span>Remates</span><span>${s.remV}</span></div>
+          <div class="stat-bar-bg"><div class="stat-home" style="width:${(s.remL / totRem) * 100}%"></div><div class="stat-away" style="width:${(s.remV / totRem) * 100}%"></div></div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-labels"><span>${s.corL}</span><span>Córners</span><span>${s.corV}</span></div>
+          <div class="stat-bar-bg"><div class="stat-home" style="width:${(s.corL / totCor) * 100}%"></div><div class="stat-away" style="width:${(s.corV / totCor) * 100}%"></div></div>
+        </div>
+      `;
     }
 
-    // Botón para probar eventos en vivo (goles/tarjetas/minuto)
     document.getElementById('sim-toggle').addEventListener('click', () => {
       if (!activeMatch) return;
       activeMatch.live = true;
       activeMatch.minuto = Math.min(90, activeMatch.minuto + Math.floor(Math.random() * 6) + 2);
       const roll = Math.random();
-      if (roll < 0.45) {
-        activeMatch.golesLocal++;
+      if (roll < 0.4) {
+        activeMatch.golesLocal++; activeMatch.stats.remL++;
         activeMatch.eventos.push({ min: `${activeMatch.minuto}'`, tipo: 'gol', texto: `⚽ ¡GOL de ${activeMatch.local}!` });
-      } else if (roll < 0.7) {
-        activeMatch.golesVisita++;
+      } else if (roll < 0.65) {
+        activeMatch.golesVisita++; activeMatch.stats.remV++;
         activeMatch.eventos.push({ min: `${activeMatch.minuto}'`, tipo: 'gol', texto: `⚽ ¡GOL de ${activeMatch.visita}!` });
+      } else if (roll < 0.9) {
+        activeMatch.eventos.push({ min: `${activeMatch.minuto}'`, tipo: 'yellow', texto: `🟨 Tarjeta amarilla (${Math.random() > 0.5 ? activeMatch.local : activeMatch.visita})` });
       } else {
-        activeMatch.eventos.push({ min: `${activeMatch.minuto}'`, tipo: 'yellow', texto: `🟨 Tarjeta amarilla (${roll < 0.85 ? activeMatch.local : activeMatch.visita})` });
+        activeMatch.eventos.push({ min: `${activeMatch.minuto}'`, tipo: 'red', texto: `🟥 ¡Tarjeta roja! Expulsado en ${Math.random() > 0.5 ? activeMatch.local : activeMatch.visita}` });
       }
       updateModal();
       renderMatches();
     });
 
-    document.getElementById('close-modal').addEventListener('click', () => {
-      document.getElementById('match-modal').classList.remove('open');
+    document.querySelectorAll('.m-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelector('.m-tab.active').classList.remove('active');
+        tab.classList.add('active');
+        document.getElementById('tab-eventos').style.display = tab.dataset.tab === 'eventos' ? 'flex' : 'none';
+        document.getElementById('tab-stats').style.display = tab.dataset.tab === 'stats' ? 'block' : 'none';
+      });
     });
-    document.getElementById('match-modal').addEventListener('click', (e) => {
-      if (e.target.id === 'match-modal') {
-        document.getElementById('match-modal').classList.remove('open');
-      }
-    });
+
+    document.getElementById('close-modal').addEventListener('click', () => document.getElementById('match-modal').classList.remove('open'));
+    document.getElementById('match-modal').addEventListener('click', e => { if (e.target.id === 'match-modal') document.getElementById('match-modal').classList.remove('open'); });
 
     document.querySelectorAll('.filter-btn').forEach(btn => {
       btn.addEventListener('click', () => {
